@@ -5,7 +5,7 @@
   "author": "X4vieer",
   "description": "A minimap on the HUD grid: the terrain from above or radar only, with players, mobs and spawners. Some servers do not allow it: check the rules of where you play.",
   "entry": "dev.xavier.stein.minimap.SteinMinimap",
-  "loader": "0.1.28",
+  "loader": "0.2.0",
   "features": [
     "minimap"
   ],

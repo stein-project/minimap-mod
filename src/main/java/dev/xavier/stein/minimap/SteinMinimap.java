@@ -12,6 +12,10 @@ import dev.xavier.stein.loader.api.Hud;
 import dev.xavier.stein.loader.api.Log;
 import dev.xavier.stein.loader.api.ModContext;
 import dev.xavier.stein.loader.api.SteinMod;
+import dev.xavier.stein.loader.api.event.ClientTick;
+import dev.xavier.stein.loader.api.event.Events;
+import dev.xavier.stein.loader.api.event.GameStarted;
+import dev.xavier.stein.loader.api.event.ResourcesReloaded;
 
 import java.io.File;
 
@@ -29,28 +33,32 @@ public final class SteinMinimap implements SteinMod {
 
     private int ticks;
 
+    /** Registers the mod's listeners. */
+    public SteinMinimap() {
+        Events.on(GameStarted.class, e -> start());
+        Events.on(ResourcesReloaded.class, e -> resourcesReloaded());
+        Events.on(
+                ClientTick.End.class,
+                e -> {
+                    if (++ticks % 20 == 0) {
+                        textEpoch++;
+                    }
+                });
+    }
+
     Log log() {
         return log;
     }
 
     /** A new resource pack: the minimap takes its colors again. */
-    @Override
-    public void onModelsReloaded() {
+    private void resourcesReloaded() {
         textEpoch++;
         if (minimap != null) {
             minimap.resourcesReloaded();
         }
     }
 
-    @Override
-    public void onTickEnd() {
-        if (++ticks % 20 == 0) {
-            textEpoch++;
-        }
-    }
-
-    @Override
-    public void afterStartGame() {
+    private void start() {
         configFile = ctx.configFile();
         config = MinimapConfigFile.load(configFile, log);
         // Written at once: from here on this file is the one that counts.
