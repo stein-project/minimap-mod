@@ -15,6 +15,8 @@ import dev.xavier.stein.loader.api.Server;
 import dev.xavier.stein.loader.api.Terrain;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 /**
  * A minimap in three modes: detailed (the terrain with texture colors, relief, shallow water, caves
@@ -32,13 +34,11 @@ final class Minimap extends GridElement {
     static final float[] ZOOMS = {0.5F, 1.0F, 2.0F, 4.0F};
 
     private static final String[] ZOOM_NAMES = {
-        "minimap.zoom.near", "minimap.zoom.normal", "minimap.zoom.far", "minimap.zoom.veryFar"
+        "zoom.near", "zoom.normal", "zoom.far", "zoom.veryFar"
     };
-    private static final String[] MODES = {"minimap.detailed", "minimap.simple", "minimap.radar"};
-    private static final String[] SHAPES = {"minimap.square", "minimap.round"};
-    private static final String[] ENTITIES = {
-        "minimap.all", "minimap.monsters", "minimap.animals", "minimap.none"
-    };
+    private static final String[] MODES = {"detailed", "simple", "radar"};
+    private static final String[] SHAPES = {"square", "round"};
+    private static final String[] ENTITIES = {"all", "monsters", "animals", "none"};
     private static final int CIRCLE = 48;
 
     private final MinimapConfig c;
@@ -267,34 +267,77 @@ final class Minimap extends GridElement {
 
     @Override
     void addOptions(List<Option> out) {
+        // In the grid editor the Loader saves after each change (optionsChanged).
+        options(out, () -> {});
+    }
+
+    /**
+     * The map's options, for the grid editor and for the mod's page in the Panel; {@code changed}
+     * runs after each change (the page saves through it).
+     */
+    void options(List<Option> out, Runnable changed) {
         out.add(Restricted.note("minimap"));
         out.add(
                 Option.cycle(
                         T.tr("mode"),
                         T.all(MODES),
                         () -> Math.max(0, Math.min(2, c.mode)),
-                        i -> c.mode = i));
+                        i -> {
+                            c.mode = i;
+                            changed.run();
+                        }));
         out.add(
                 Option.cycle(
                         T.tr("shape"),
                         T.all(SHAPES),
                         () -> c.shape == 1 ? 1 : 0,
-                        i -> c.shape = i));
-        out.add(Option.cycle(T.tr("size"), SIZE_NAMES, this::sizeIndex, i -> c.size = SIZES[i]));
+                        i -> {
+                            c.shape = i;
+                            changed.run();
+                        }));
         out.add(
                 Option.cycle(
-                        T.tr("zoom"), T.all(ZOOM_NAMES), this::zoomIndex, i -> c.zoom = ZOOMS[i]));
-        out.add(Option.toggle(T.tr("rotate"), () -> c.rotate, v -> c.rotate = v));
-        out.add(Option.toggle(T.tr("players"), () -> c.players, v -> c.players = v));
+                        T.tr("size"),
+                        SIZE_NAMES,
+                        this::sizeIndex,
+                        i -> {
+                            c.size = SIZES[i];
+                            changed.run();
+                        }));
+        out.add(
+                Option.cycle(
+                        T.tr("zoom"),
+                        T.all(ZOOM_NAMES),
+                        this::zoomIndex,
+                        i -> {
+                            c.zoom = ZOOMS[i];
+                            changed.run();
+                        }));
+        out.add(toggle("rotate", () -> c.rotate, v -> c.rotate = v, changed));
+        out.add(toggle("players", () -> c.players, v -> c.players = v, changed));
         out.add(
                 Option.cycle(
                         T.tr("entities"),
                         T.all(ENTITIES),
                         () -> Math.max(0, Math.min(3, c.entities)),
-                        i -> c.entities = i));
-        out.add(Option.toggle(T.tr("spawners"), () -> c.spawners, v -> c.spawners = v));
-        out.add(Option.toggle(T.tr("relationColors"), () -> c.combat, v -> c.combat = v));
-        out.add(Option.toggle(T.tr("coords"), () -> c.coords, v -> c.coords = v));
-        out.add(Option.toggle(T.tr("caves"), () -> c.caves, v -> c.caves = v));
+                        i -> {
+                            c.entities = i;
+                            changed.run();
+                        }));
+        out.add(toggle("spawners", () -> c.spawners, v -> c.spawners = v, changed));
+        out.add(toggle("relationColors", () -> c.combat, v -> c.combat = v, changed));
+        out.add(toggle("coords", () -> c.coords, v -> c.coords = v, changed));
+        out.add(toggle("caves", () -> c.caves, v -> c.caves = v, changed));
+    }
+
+    private static Option toggle(
+            String key, BooleanSupplier get, Consumer<Boolean> set, Runnable changed) {
+        return Option.toggle(
+                T.tr(key),
+                get,
+                v -> {
+                    set.accept(v);
+                    changed.run();
+                });
     }
 }

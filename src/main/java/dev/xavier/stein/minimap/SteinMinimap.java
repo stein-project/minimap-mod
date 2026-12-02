@@ -11,6 +11,8 @@ package dev.xavier.stein.minimap;
 import dev.xavier.stein.loader.api.Hud;
 import dev.xavier.stein.loader.api.Log;
 import dev.xavier.stein.loader.api.ModContext;
+import dev.xavier.stein.loader.api.Option;
+import dev.xavier.stein.loader.api.Page;
 import dev.xavier.stein.loader.api.SteinMod;
 import dev.xavier.stein.loader.api.event.ClientTick;
 import dev.xavier.stein.loader.api.event.Events;
@@ -18,6 +20,8 @@ import dev.xavier.stein.loader.api.event.GameStarted;
 import dev.xavier.stein.loader.api.event.ResourcesReloaded;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 /** The minimap: an element of the HUD grid, moved and configured in the grid's editor. */
 public final class SteinMinimap implements SteinMod {
@@ -72,6 +76,30 @@ public final class SteinMinimap implements SteinMod {
         if (configFile != null) {
             MinimapConfigFile.save(config, configFile, log);
         }
+    }
+
+    /**
+     * The mod's page in the Panel: the map's options (the same as in the grid editor) and a
+     * "Restore defaults" for all of them. Where the map sits and its size on screen stay the grid
+     * editor's.
+     */
+    @Override
+    public void onPage(Page page) {
+        if (minimap == null) {
+            return;
+        }
+        page.icon("pin");
+        page.section(T.tr("name"));
+        List<Option> options = new ArrayList<>();
+        minimap.options(options, this::save);
+        for (Option o : options) {
+            page.option(o);
+        }
+        page.restore(
+                () -> {
+                    minimap.restoreOptions();
+                    save();
+                });
     }
 
     /** Configure, on the Stein Loader menu: the grid editor, returning to the menu. */
