@@ -17,12 +17,11 @@ import dev.xavier.stein.loader.api.Terrain;
 import java.util.List;
 
 /**
- * A minimap in three modes: detailed (the terrain like Rei's Minimap: texture colors, relief,
- * shallow water, caves in the Nether and underground), simple (the game's map colors and strong
- * relief: the outline of things without as much detail) and radar (no map, only the markers).
- * Square or round, turning with the player or with north up. Shows players as dots (with relation
- * colors), monsters, animals and spawners ({@link MinimapMarkers}); what is far above or below
- * shows faded.
+ * A minimap in three modes: detailed (the terrain with texture colors, relief, shallow water, caves
+ * in the Nether and underground), simple (the game's map colors and strong relief: the outline of
+ * things without as much detail) and radar (no map, only the markers). Square or round, turning
+ * with the player or with north up. Shows players as dots (with relation colors), monsters, animals
+ * and spawners ({@link MinimapMarkers}); what is far above or below shows faded.
  */
 final class Minimap extends GridElement {
 
