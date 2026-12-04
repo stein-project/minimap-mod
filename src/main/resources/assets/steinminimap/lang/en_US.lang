@@ -1,4 +1,5 @@
 steinminimap.name=Minimap
+steinminimap.section.map=Map
 steinminimap.restricted=On this server
 steinminimap.restricted.by=Off on %s
 steinminimap.mode=Mode

@@ -89,7 +89,7 @@ public final class SteinMinimap implements SteinMod {
             return;
         }
         page.icon("pin");
-        page.section(T.tr("name"));
+        page.section(T.tr("section.map"));
         List<Option> options = new ArrayList<>();
         minimap.options(options, this::save);
         for (Option o : options) {

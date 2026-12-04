@@ -16,6 +16,7 @@ import dev.xavier.stein.loader.api.Option;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.List;
+import java.util.Set;
 
 /**
  * An element on the Stein Loader's HUD grid: the Loader keeps the place, the scale and whether it
@@ -25,6 +26,10 @@ import java.util.List;
  * for it is stored under that id, in the Loader's file.
  */
 abstract class GridElement implements HudElement {
+
+    /** The {@link MinimapConfig} fields that are the grid's (place, scale, on, in chat). */
+    private static final Set<String> PLACEMENT =
+            Set.of("enabled", "anchorX", "anchorY", "x", "y", "scale", "showInChat");
 
     private final String id;
 
@@ -82,6 +87,10 @@ abstract class GridElement implements HudElement {
         return h;
     }
 
+    /**
+     * The place the grid starts the map at and goes back to: the factory one, or the one the old
+     * HUD file had for a player who had moved it. The options' restore never changes it.
+     */
     @Override
     public final HudPlacement defaultPlacement() {
         return new HudPlacement(
@@ -98,13 +107,16 @@ abstract class GridElement implements HudElement {
         addOptions(out);
     }
 
-    /** The options back to the defaults. Place, scale and enabled are the Loader's to restore. */
+    /**
+     * The options back to the defaults. Place, scale, enabled and "in chat" are the Loader's to
+     * restore, so they stay as they are.
+     */
     @Override
     public final void restoreOptions() {
         MinimapConfig fresh = new MinimapConfig();
         for (Field f : MinimapConfig.class.getDeclaredFields()) {
             int m = f.getModifiers();
-            if (Modifier.isStatic(m) || Modifier.isFinal(m)) {
+            if (Modifier.isStatic(m) || Modifier.isFinal(m) || PLACEMENT.contains(f.getName())) {
                 continue;
             }
             try {
