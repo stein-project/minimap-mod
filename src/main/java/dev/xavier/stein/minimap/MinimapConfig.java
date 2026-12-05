@@ -9,10 +9,10 @@
 package dev.xavier.stein.minimap;
 
 /**
- * Minimap: the terrain from above (like Rei's Minimap) or radar only, with players, mobs and
- * spawners. {@code config/steinminimap.json}; the field names are the JSON keys the block had in
- * the HUD's file, which is where a player's choices come from the first time ({@link
- * MinimapConfigFile}): do not rename them.
+ * Minimap: the terrain from above (detailed) or radar only, with players, mobs and spawners. {@code
+ * config/steinminimap.json}; the field names are the JSON keys the block had in the HUD's file,
+ * which is where a player's choices come from the first time ({@link MinimapConfigFile}): do not
+ * rename them.
  */
 public final class MinimapConfig {
     /** 0 detailed map, 1 simple map (less detail, outlines), 2 radar only. */

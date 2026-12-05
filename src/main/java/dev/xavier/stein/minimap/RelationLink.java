@@ -9,13 +9,14 @@
 package dev.xavier.stein.minimap;
 
 import dev.xavier.stein.loader.api.Players;
-import dev.xavier.stein.loader.api.Relation;
-import dev.xavier.stein.loader.api.Relations;
+import dev.xavier.stein.loader.api.helpers.PlayerGroups;
+import dev.xavier.stein.loader.api.helpers.Relation;
+import dev.xavier.stein.loader.api.helpers.Relations;
 
 /**
- * Allies, enemies and groups through the Loader (Relations and Players): any mod that marks players
- * feeds them; the minimap knows none of them, it only asks. With nobody registering anything,
- * nobody has a relation and the minimap paints everyone white.
+ * Allies, enemies and groups through the Loader's helpers (Relations and PlayerGroups): any mod
+ * that marks players feeds them; the minimap knows none of them, it only asks. With nobody
+ * registering anything, nobody has a relation and the minimap paints everyone white.
  */
 final class RelationLink {
 
@@ -41,13 +42,13 @@ final class RelationLink {
             case NEUTRAL -> NEUTRAL;
             case NONE -> NONE;
             // You yourself go with your group, as before; without a group, neutral.
-            case SELF -> Players.group(nick) != null ? CLAN : NEUTRAL;
+            case SELF -> PlayerGroups.group(nick) != null ? CLAN : NEUTRAL;
         };
     }
 
     /** The player's group ("ABC"), or null. */
     static String clan(String nick) {
-        return Players.group(nick);
+        return PlayerGroups.group(nick);
     }
 
     /**

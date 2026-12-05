@@ -11,7 +11,7 @@ package dev.xavier.stein.minimap;
 import dev.xavier.stein.loader.api.Entities;
 import dev.xavier.stein.loader.api.Log;
 import dev.xavier.stein.loader.api.Render;
-import dev.xavier.stein.loader.api.Terrain;
+import dev.xavier.stein.loader.api.helpers.TerrainHelpers;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,7 +49,7 @@ final class MinimapMarkers {
     }
 
     void spawners(float half) {
-        Terrain.forEachSpawner(
+        TerrainHelpers.forEachSpawner(
                 (bx, by, bz) -> {
                     view.toScreen(bx + 0.5 - view.px, bz + 0.5 - view.pz);
                     if (!view.inside(half)) {

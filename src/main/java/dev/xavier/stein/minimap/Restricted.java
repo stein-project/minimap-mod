@@ -18,14 +18,10 @@ final class Restricted {
 
     /** Shown only while it is off. A click does nothing: there is nothing to change there. */
     static Option note(String feature) {
-        return new Option(T.tr("restricted")) {
-            @Override
-            public String value() {
-                return T.tr("restricted.by", Server.restrictedBy(feature));
-            }
-
-            @Override
-            public void click(boolean forward) {}
-        }.visibleWhen(() -> !Server.allows(feature));
+        return Option.action(
+                        T.tr("restricted"),
+                        () -> T.tr("restricted.by", Server.restrictedBy(feature)),
+                        () -> {})
+                .visibleWhen(() -> !Server.allows(feature));
     }
 }

@@ -1,4 +1,5 @@
 steinminimap.name=Minimapa
+steinminimap.section.map=Mapa
 steinminimap.restricted=Neste servidor
 steinminimap.restricted.by=Desligado no %s
 steinminimap.mode=Modo
